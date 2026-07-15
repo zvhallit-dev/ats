@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
+import { useResource } from "@/lib/useResource";
 import { Card } from "@/components/ui/Card";
 import { VisaPill, Tag, StagePill } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ResourceError } from "@/components/ui/ResourceError";
 import { formatMoney } from "@/lib/format";
 import type { Candidate, Attachment, Mission, Client } from "@/lib/types";
 
@@ -16,15 +17,16 @@ type CandidateDetail = Candidate & {
 
 export default function CandidateProfilePage() {
   const { id } = useParams<{ id: string }>();
-  const [candidate, setCandidate] = useState<CandidateDetail | null>(null);
 
-  const refresh = useCallback(() => {
-    api.get<{ candidate: CandidateDetail }>(`/api/candidates/${id}`).then((res) => setCandidate(res.candidate));
-  }, [id]);
+  const { data: candidate, error, loading, refresh } = useResource(
+    () => api.get<{ candidate: CandidateDetail }>(`/api/candidates/${id}`).then((res) => res.candidate),
+    [id]
+  );
 
-  useEffect(refresh, [refresh]);
-
-  if (!candidate) return <div className="text-sm text-text-3">Loading candidate…</div>;
+  if (loading) return <div className="text-sm text-text-3">Loading candidate…</div>;
+  if (error || !candidate) {
+    return <ResourceError error={error ?? new Error("Not found")} backHref="/candidates" backLabel="Talent Pool" onRetry={refresh} />;
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -82,7 +84,14 @@ export default function CandidateProfilePage() {
                       <span className="text-sm font-medium text-text">{a.mission.title}</span>
                       <StagePill stage={a.stage} />
                     </div>
-                    <span className="text-xs text-text-3">{a.mission.client.name}</span>
+                    <span className="text-xs text-text-3">
+                      {a.mission.client.name}
+                      {a.status !== "ACTIVE" && (
+                        <span className="ml-2 font-medium text-red-600">
+                          {a.status === "REJECTED" ? "Rejected" : "Withdrawn"}
+                        </span>
+                      )}
+                    </span>
                   </Link>
                 ))}
               </div>

@@ -11,7 +11,7 @@ import dashboardRoutes from "./routes/dashboard";
 import { HttpError } from "./lib/errors";
 
 export function buildApp() {
-  const app = Fastify({ logger: true });
+  const app = Fastify({ logger: process.env.NODE_ENV !== "test" });
 
   app.register(cors, {
     origin: process.env.CORS_ORIGIN || "http://localhost:3000",

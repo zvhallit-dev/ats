@@ -146,9 +146,18 @@ const pipelineRoutes: FastifyPluginAsync = async (fastify) => {
     async (request, reply) => {
       const parsed = rejectSchema.safeParse(request.body);
       if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
+      if ((parsed.data.status === "REJECTED" || parsed.data.status === "WITHDRAWN") && !parsed.data.note?.trim()) {
+        throw new ForbiddenError("A reason is required to reject or withdraw a candidate.");
+      }
+
       const attachment = await prisma.attachment.update({
         where: { id: request.params.id },
-        data: { status: parsed.data.status },
+        data: {
+          status: parsed.data.status,
+          statusReason: parsed.data.status === "ACTIVE" ? null : parsed.data.note,
+          statusChangedAt: new Date(),
+          statusChangedById: request.user.id,
+        },
       });
       return reply.send({ attachment });
     }

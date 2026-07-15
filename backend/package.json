@@ -10,7 +10,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "pretest": "bash -c 'set -a; source .env.test; set +a; npx prisma migrate deploy'",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fastify/cookie": "^9.4.0",
@@ -28,6 +30,7 @@
     "@types/node": "^20.14.10",
     "prisma": "^5.20.0",
     "tsx": "^4.16.2",
-    "typescript": "^5.5.3"
+    "typescript": "^5.5.3",
+    "vitest": "^4.1.10"
   }
 }

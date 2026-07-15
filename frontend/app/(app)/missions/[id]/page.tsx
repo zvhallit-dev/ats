@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
+import { useResource } from "@/lib/useResource";
 import { Card } from "@/components/ui/Card";
 import { MissionStatusPill } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ResourceError } from "@/components/ui/ResourceError";
 import { formatMoney } from "@/lib/format";
 import type { Mission, Attachment, Client } from "@/lib/types";
 import { PipelineBoard } from "./PipelineBoard";
@@ -16,16 +18,17 @@ type MissionDetail = Mission & { client: Client; attachments: Attachment[] };
 
 export default function MissionDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [mission, setMission] = useState<MissionDetail | null>(null);
   const [showAttach, setShowAttach] = useState(false);
 
-  const refresh = useCallback(() => {
-    api.get<{ mission: MissionDetail }>(`/api/missions/${id}`).then((res) => setMission(res.mission));
-  }, [id]);
+  const { data: mission, error, loading, refresh } = useResource(
+    () => api.get<{ mission: MissionDetail }>(`/api/missions/${id}`).then((res) => res.mission),
+    [id]
+  );
 
-  useEffect(refresh, [refresh]);
-
-  if (!mission) return <div className="text-sm text-text-3">Loading mission…</div>;
+  if (loading) return <div className="text-sm text-text-3">Loading mission…</div>;
+  if (error || !mission) {
+    return <ResourceError error={error ?? new Error("Not found")} backHref="/missions" backLabel="All missions" onRetry={refresh} />;
+  }
 
   return (
     <div className="flex flex-col gap-6">

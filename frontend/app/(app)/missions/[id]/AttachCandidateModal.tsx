@@ -24,10 +24,19 @@ export function AttachCandidateModal({
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
-    api.get<{ candidates: Candidate[] }>(`/api/candidates${query ? `?q=${encodeURIComponent(query)}` : ""}`).then((res) =>
-      setCandidates(res.candidates.filter((c) => !existingCandidateIds.includes(c.id)))
-    );
-  }, [query, existingCandidateIds]);
+    let cancelled = false;
+    api.get<{ candidates: Candidate[] }>(`/api/candidates${query ? `?q=${encodeURIComponent(query)}` : ""}`).then((res) => {
+      if (!cancelled) setCandidates(res.candidates);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // existingCandidateIds is applied at render time below, not refetched on — it
+    // shouldn't trigger a new request (and a new array identity every render would).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
+
+  const results = candidates.filter((c) => !existingCandidateIds.includes(c.id));
 
   async function attach(candidateId: string) {
     setError(null);
@@ -53,8 +62,8 @@ export function AttachCandidateModal({
       />
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
       <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
-        {candidates.length === 0 && <p className="text-sm text-text-3">No matching candidates in the pool.</p>}
-        {candidates.map((c) => (
+        {results.length === 0 && <p className="text-sm text-text-3">No matching candidates in the pool.</p>}
+        {results.map((c) => (
           <div key={c.id} className="flex items-center justify-between gap-2 rounded-lg border border-border p-2.5">
             <div>
               <div className="text-sm font-medium text-text">{c.fullName}</div>

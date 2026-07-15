@@ -60,8 +60,11 @@ const missionsRoutes: FastifyPluginAsync = async (fastify) => {
         client: true,
         owner: { select: { id: true, name: true, email: true } },
         attachments: {
-          where: { status: "ACTIVE" },
-          include: { candidate: true, cvApprovedBy: { select: { id: true, name: true } } },
+          include: {
+            candidate: true,
+            cvApprovedBy: { select: { id: true, name: true } },
+            statusChangedBy: { select: { id: true, name: true } },
+          },
           orderBy: { updatedAt: "desc" },
         },
       },

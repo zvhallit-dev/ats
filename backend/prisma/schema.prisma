@@ -58,6 +58,7 @@ model User {
   stageChanges     StageHistory[]  @relation("ChangedBy")
   cvApprovals      Attachment[]    @relation("CvApprovedBy")
   consentRecords   Attachment[]    @relation("ConsentRecordedBy")
+  statusChanges    Attachment[]    @relation("StatusChangedBy")
 
   @@map("users")
 }
@@ -127,6 +128,10 @@ model Attachment {
   candidate   Candidate        @relation(fields: [candidateId], references: [id])
   stage       Stage            @default(LONGLIST)
   status      AttachmentStatus @default(ACTIVE)
+  statusReason    String?
+  statusChangedAt DateTime?
+  statusChangedById String?
+  statusChangedBy   User?      @relation("StatusChangedBy", fields: [statusChangedById], references: [id])
 
   // Consent gate: required before entering CV_SENT.
   consentGiven         Boolean   @default(false)

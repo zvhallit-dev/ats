@@ -80,11 +80,15 @@ export type Attachment = {
   consentAt: string | null;
   cvApprovedById: string | null;
   cvApprovedAt: string | null;
+  statusReason: string | null;
+  statusChangedAt: string | null;
+  statusChangedById: string | null;
   createdAt: string;
   updatedAt: string;
   candidate?: Candidate;
   mission?: Mission & { client?: Client };
   cvApprovedBy?: { id: string; name: string } | null;
+  statusChangedBy?: { id: string; name: string } | null;
 };
 
 export type StageHistoryEntry = {
