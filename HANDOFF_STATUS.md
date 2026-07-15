@@ -32,8 +32,19 @@ frontend/    Next.js 14 App Router + Tailwind, styled on the design's tokens
              (brand #5B8CDB / #1C3F6E, Inter, card/pill/badge components)
 ```
 
-Git state: **2 commits on `main`**, nothing pushed to a remote yet (`d6ae1c6` design
-handoff, `9884ef7` this implementation). No GitHub remote is configured.
+Git state: **4 commits on `main`** (`d6ae1c6` design handoff, `9884ef7` implementation,
+`6ad88fc` this doc, `c5f4d31` hardening pass below). GitHub remote: `zvhallit-dev/ats`.
+
+**Push topology, important**: this session (the one that did the actual coding) has
+**read-only** access to `zvhallit-dev/ats` — `git fetch`/`ls-remote` work, `git push`
+returns 403. A *separate* session, created with `zvhallit-dev/ats` selected as its
+repo source at creation time, has working push access. The workflow that's been used
+successfully: this session commits locally, packages a tarball (full repo incl.
+`.git` history, excludes `node_modules`/`.env*`/build output), the user uploads that
+tarball into the other session, and that session extracts + pushes. If you're a new
+session reading this because you *are* that properly-sourced session: check whether
+`origin/main` already has these commits before doing anything (`git log origin/main`)
+to avoid duplicate work.
 
 ## How to run it
 
@@ -67,16 +78,31 @@ Demo logins (password `password123` for all, printed by the seed script):
 - Consent modal correctly blocks entry to CV Sent until confirmed
 - Recruiter is correctly blocked from Submitted to Client until a BU Manager approves the CV
 - BU Manager's Approve CV unblocks the recruiter's next transition
+- Reject/withdraw a candidate (with required reason) and reactivate them
+- 404/error states on mission, candidate, and client detail pages (no more infinite spinners)
 - Dashboard (role-scoped), Talent Pool, Candidate profile, Clients list/detail
+
+## Automated test suites
+
+- **Backend** (`backend/tests/`, vitest): `npm test` — 25 tests. Unit tests for the pure
+  compliance-gate logic, plus Fastify-`inject()` integration tests against a dedicated
+  `xperts4_recruit_test` database, covering auth and both compliance gates end to end.
+  Needs `backend/.env.test` (gitignored — recreate with `DATABASE_URL` pointing at a
+  test database, `NODE_ENV=test`, see `.env` for the pattern) and the test DB to exist
+  (`createdb`/`CREATE DATABASE xperts4_recruit_test`).
+- **Frontend** (`frontend/e2e/`, Playwright): `npm run test:e2e` — 10 tests. Auth,
+  not-found handling, the full 7-stage pipeline through both gates, and
+  reject/withdraw/reactivate. Assumes both dev servers are already running and the
+  dev database is seeded; tests create their own missions/candidates so they're safe
+  to re-run without a DB reset.
 
 ## Outstanding / known follow-ups
 
-- **Not yet pushed to GitHub.** Target repo: `zvhallit-dev/ATS` (confirm exact name/owner — it was previously also referred to as `zvhallit-dev/xperts4`; clarify which is correct). The Claude Code GitHub connector was not completing authorization from this session (see conversation history) — a fresh session with the repo selected as a source at creation time should resolve this cleanly.
-- No "move backward" / reject-candidate action on the pipeline board yet (only forward "Advance").
-- No automated test suite (Playwright was used ad hoc for verification during the build, not left as a maintained suite).
+- No "move backward" (correcting a mistaken advance) on the pipeline board — only forward "Advance" and reject/withdraw.
 - Settings/profile management, notifications, and everything under "explicitly deferred" above are not built.
+- This session's git push access is read-only (see "Push topology" above) — resolving that (or just always relaying through the properly-sourced session) remains open.
 
 ## Suggested next steps
 
-1. Get this pushed to GitHub from a properly-connected session.
-2. Decide the next scope increment (harden current pass vs. pick up a deferred item).
+1. Confirm the tarball-relay push landed and `origin/main` is at `c5f4d31` (or later).
+2. Decide the next scope increment (deferred item, or further hardening — e.g. a "move backward" action).
