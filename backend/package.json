@@ -11,7 +11,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "seed": "tsx prisma/seed.ts",
-    "pretest": "bash -c 'set -a; source .env.test; set +a; npx prisma migrate deploy'",
+    "pretest": "bash -c 'set -a; [ -f .env.test ] && source .env.test; set +a; npx prisma migrate deploy'",
     "test": "vitest run"
   },
   "dependencies": {

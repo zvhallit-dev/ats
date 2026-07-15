@@ -21,9 +21,12 @@ export default defineConfig({
       name: "chromium",
       use: {
         ...devices["Desktop Chrome"],
-        launchOptions: {
-          executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-        },
+        // Set PLAYWRIGHT_CHROMIUM_PATH to pin a pre-installed browser (used in some
+        // sandboxes). Unset in CI/normal dev, where Playwright's own installed
+        // browser (via `npx playwright install`) is used instead.
+        ...(process.env.PLAYWRIGHT_CHROMIUM_PATH
+          ? { launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } }
+          : {}),
       },
     },
   ],

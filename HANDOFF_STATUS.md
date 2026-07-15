@@ -94,7 +94,22 @@ Demo logins (password `password123` for all, printed by the seed script):
   not-found handling, the full 7-stage pipeline through both gates, and
   reject/withdraw/reactivate. Assumes both dev servers are already running and the
   dev database is seeded; tests create their own missions/candidates so they're safe
-  to re-run without a DB reset.
+  to re-run without a DB reset. Locally, set `PLAYWRIGHT_CHROMIUM_PATH` to a
+  pre-installed browser if `npx playwright install` isn't practical in the sandbox
+  (this container has one at `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`).
+
+## CI
+
+`.github/workflows/ci.yml` runs both suites on every push/PR to `main`:
+- `backend-tests` — Postgres service container, `npm ci && npm test` (the 25 vitest tests).
+- `frontend-e2e` — Postgres service container, migrates+seeds, starts the backend,
+  installs Playwright's own browser (`npx playwright install --with-deps chromium`),
+  builds and starts the frontend in production mode, then runs the 10 Playwright tests.
+  Uploads the Playwright HTML report as an artifact on failure.
+
+Both the "no `.env.test` file" path (backend) and the production build+start path
+(frontend) that CI actually exercises were verified locally before this was written,
+not just written from the YAML syntax.
 
 ## Outstanding / known follow-ups
 
