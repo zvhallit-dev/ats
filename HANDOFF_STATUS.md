@@ -141,6 +141,10 @@ Seeded users (unlinked until a matching Auth0 account logs in — see Auth0 sect
 - Reject/withdraw a candidate (with required reason) and reactivate them
 - 404/error states on mission, candidate, and client detail pages (no more infinite spinners)
 - Dashboard (role-scoped), Talent Pool, Candidate profile, Clients list/detail
+- Team page (BU Manager only, hidden from nav + blocked server-side for
+  Recruiters): lists all users, lets a BU Manager promote a Recruiter to BU
+  Manager or demote one back, blocks changing your own role — this is the
+  only way to change roles now that Auth0 has replaced local password auth
 - **The entire Auth0 flow**, using a mocked session (see below) since no real
   tenant exists yet: route protection, role-scoped dashboards, first-login
   auto-provisioning (both "brand new email → Recruiter" and "matches a seeded
@@ -151,11 +155,13 @@ Seeded users (unlinked until a matching Auth0 account logs in — see Auth0 sect
 
 ## Automated test suites
 
-- **Backend** (`backend/tests/`, vitest): `npm test` — **31 tests**. Unit tests
+- **Backend** (`backend/tests/`, vitest): `npm test` — **37 tests**. Unit tests
   for the pure compliance-gate logic, plus Fastify-`inject()` integration
   tests against a dedicated `xperts4_recruit_test` database covering auth
   (now Auth0/JWT-based: wrong audience/issuer, expired tokens, provisioning,
-  role preservation on link) and both compliance gates end to end. Tokens are
+  role preservation on link), both compliance gates end to end, and role
+  management (`users.integration.test.ts` — promote/demote, self-block,
+  403 for recruiters, 404/400). Tokens are
   signed locally with a throwaway keypair generated at test-run time
   (`tests/helpers.ts` + the `setJwksForTesting` seam in `src/plugins/auth.ts`)
   — no real Auth0 tenant needed. Needs `backend/.env.test` (gitignored —
@@ -163,9 +169,12 @@ Seeded users (unlinked until a matching Auth0 account logs in — see Auth0 sect
   `AUTH0_DOMAIN`/`AUTH0_AUDIENCE` set to any consistent dummy values, see
   `.env` for the pattern) and the test DB to exist (`CREATE DATABASE
   xperts4_recruit_test`).
-- **Frontend** (`frontend/e2e/`, Playwright): `npm run test:e2e` — **9 tests**.
+- **Frontend** (`frontend/e2e/`, Playwright): `npm run test:e2e` — **12 tests**.
   Auth/provisioning, not-found handling, the full 7-stage pipeline through
-  both gates, and reject/withdraw/reactivate. **Bypasses real Universal
+  both gates, reject/withdraw/reactivate, and Team/role-management
+  (`team.spec.ts` — recruiter blocked from the page/nav link, BU Manager
+  promotes/demotes a teammate, BU Manager can't change their own role).
+  **Bypasses real Universal
   Login** (can't be automated without a live tenant + test user) by injecting
   a validly-encrypted Auth0 session cookie directly
   (`e2e/auth-mock.ts` + `@auth0/nextjs-auth0/testing`'s `generateSessionCookie`),
@@ -185,11 +194,11 @@ Seeded users (unlinked until a matching Auth0 account logs in — see Auth0 sect
 ## CI
 
 `.github/workflows/ci.yml` runs both suites on every push/PR to `main`:
-- `backend-tests` — Postgres service container, `npm ci && npm test` (31 vitest tests).
+- `backend-tests` — Postgres service container, `npm ci && npm test` (37 vitest tests).
 - `frontend-e2e` — Postgres service container, migrates+seeds, starts the
   backend in `E2E_TEST_MODE`, installs Playwright's own browser, builds and
   starts the frontend in production mode (all with matching E2E Auth0 env
-  vars — see the workflow file's top comment), then runs the 9 Playwright
+  vars — see the workflow file's top comment), then runs the 12 Playwright
   tests. Uploads the Playwright HTML report as an artifact on failure.
 
 Every CI-specific code path (no `.env.test` file, the production build+start
@@ -202,15 +211,16 @@ just written from YAML/API syntax.
 - **Blocked on the user creating a real Auth0 tenant** (`AUTH0_SETUP.md`) —
   nothing else can be end-to-end tested against real login until then.
 - No "move backward" (correcting a mistaken advance) on the pipeline board — only forward "Advance" and reject/withdraw.
-- No admin UI to promote a Recruiter to BU Manager — direct DB update only.
-- Settings/profile management, notifications, and everything under "explicitly deferred" above are not built.
+- Settings/profile management (beyond the Team page's role toggle), notifications, and everything under "explicitly deferred" above are not built.
 - This session's git push access is read-only (see "Push topology" above) — resolving that (or just always relaying through the properly-sourced session) remains open.
 
 ## Suggested next steps
 
 1. ~~Get Auth0 credentials, wire them in, do a real live login.~~ **Done** —
    confirmed working (see Auth0 section above).
-2. Get this commit pushed to GitHub via the tarball relay (see "Push topology").
-3. Consider fixing this session's own network-egress policy (switch to Full)
+2. ~~Build an admin UI to promote a Recruiter to BU Manager.~~ **Done** — Team
+   page + `/api/users/:id/role` endpoint, fully tested (see above).
+3. Get this commit pushed to GitHub via the tarball relay (see "Push topology").
+4. Consider fixing this session's own network-egress policy (switch to Full)
    so future live-Auth0 testing doesn't need a separate environment.
-4. Decide the next scope increment (deferred item, or further hardening).
+5. Decide the next scope increment (deferred item, or further hardening).

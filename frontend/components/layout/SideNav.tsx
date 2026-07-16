@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/lib/auth-context";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
@@ -12,6 +13,8 @@ const NAV = [
 
 export function SideNav() {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const nav = user?.role === "BU_MANAGER" ? [...NAV, { href: "/team", label: "Team" }] : NAV;
 
   return (
     <aside className="flex w-60 shrink-0 flex-col gap-1 border-r border-border bg-surface px-3 py-5">
@@ -26,7 +29,7 @@ export function SideNav() {
           <div className="text-[11px] leading-tight text-text-3">Backoffice</div>
         </div>
       </div>
-      {NAV.map((item) => {
+      {nav.map((item) => {
         const active = pathname.startsWith(item.href);
         return (
           <Link
