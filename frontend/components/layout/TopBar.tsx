@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 const ROLE_LABELS = { RECRUITER: "Recruiter", BU_MANAGER: "BU Manager" } as const;
 
 export function TopBar() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   if (!user) return null;
 
   return (
@@ -19,9 +20,9 @@ export function TopBar() {
           <div className="text-xs leading-tight text-text-3">{ROLE_LABELS[user.role]}</div>
         </div>
         <Avatar name={user.name} size={34} />
-        <Button variant="ghost" onClick={() => logout()}>
-          Sign out
-        </Button>
+        <Link href="/auth/logout">
+          <Button variant="ghost">Sign out</Button>
+        </Link>
       </div>
     </header>
   );

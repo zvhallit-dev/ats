@@ -1,51 +1,62 @@
 import type { FastifyPluginAsync } from "fastify";
-import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
 
-const loginSchema = z.object({
+const provisionSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(1),
+  name: z.string().min(1),
 });
 
 const authRoutes: FastifyPluginAsync = async (fastify) => {
-  fastify.post("/api/auth/login", async (request, reply) => {
-    const parsed = loginSchema.safeParse(request.body);
-    if (!parsed.success) {
-      return reply.code(400).send({ error: "Invalid email or password format" });
-    }
-    const { email, password } = parsed.data;
-
-    const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+  // Returns the local user record for the verified Auth0 identity, or 404 if
+  // this is their first login and they haven't been provisioned yet.
+  fastify.get("/api/auth/me", { preHandler: fastify.verifyAuth0Token }, async (request, reply) => {
+    const user = await prisma.user.findUnique({ where: { auth0Sub: request.auth0.sub } });
     if (!user) {
-      return reply.code(401).send({ error: "Invalid credentials" });
+      return reply.code(404).send({ error: "Not provisioned" });
     }
-    const ok = await bcrypt.compare(password, user.passwordHash);
-    if (!ok) {
-      return reply.code(401).send({ error: "Invalid credentials" });
-    }
-
-    const payload = { id: user.id, email: user.email, name: user.name, role: user.role, locale: user.locale };
-    const token = fastify.jwt.sign(payload, { expiresIn: "12h" });
-
-    reply.setCookie("xperts4_session", token, {
-      path: "/",
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 60 * 60 * 12,
+    return reply.send({
+      user: { id: user.id, email: user.email, name: user.name, role: user.role, locale: user.locale },
     });
-
-    return reply.send({ user: payload });
   });
 
-  fastify.post("/api/auth/logout", async (request, reply) => {
-    reply.clearCookie("xperts4_session", { path: "/" });
-    return reply.send({ ok: true });
-  });
+  // Called once, right after a successful Auth0 login with no matching local
+  // user. Links to a pre-seeded row by email if one exists (preserving its
+  // role), otherwise creates a new user defaulted to RECRUITER. Auth0 itself
+  // is the access boundary (who can log in at all); this is authorization
+  // provisioning only, never a place a client can request a role.
+  fastify.post("/api/auth/provision", { preHandler: fastify.verifyAuth0Token }, async (request, reply) => {
+    const parsed = provisionSchema.safeParse(request.body);
+    if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
 
-  fastify.get("/api/auth/me", { preHandler: fastify.authenticate }, async (request, reply) => {
-    return reply.send({ user: request.user });
+    const existingBySub = await prisma.user.findUnique({ where: { auth0Sub: request.auth0.sub } });
+    if (existingBySub) {
+      return reply.send({
+        user: {
+          id: existingBySub.id,
+          email: existingBySub.email,
+          name: existingBySub.name,
+          role: existingBySub.role,
+          locale: existingBySub.locale,
+        },
+      });
+    }
+
+    const existingByEmail = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
+    const user = existingByEmail
+      ? await prisma.user.update({ where: { id: existingByEmail.id }, data: { auth0Sub: request.auth0.sub } })
+      : await prisma.user.create({
+          data: {
+            email: parsed.data.email.toLowerCase(),
+            name: parsed.data.name,
+            role: "RECRUITER",
+            auth0Sub: request.auth0.sub,
+          },
+        });
+
+    return reply.code(existingByEmail ? 200 : 201).send({
+      user: { id: user.id, email: user.email, name: user.name, role: user.role, locale: user.locale },
+    });
   });
 };
 

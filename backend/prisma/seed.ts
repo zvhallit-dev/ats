@@ -1,17 +1,17 @@
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  const password = await bcrypt.hash("password123", 10);
-
+  // auth0Sub is intentionally left null here — these rows are linked to a
+  // real Auth0 identity automatically the first time someone logs in with
+  // a matching email (see POST /api/auth/provision), preserving the role
+  // set below rather than defaulting to RECRUITER.
   const buManager = await prisma.user.upsert({
     where: { email: "sami.tabet@xperts4.com" },
     update: {},
     create: {
       email: "sami.tabet@xperts4.com",
-      passwordHash: password,
       name: "Sami Tabet",
       role: "BU_MANAGER",
       locale: "en",
@@ -23,7 +23,6 @@ async function main() {
     update: {},
     create: {
       email: "rana.elamin@xperts4.com",
-      passwordHash: password,
       name: "Rana El Amin",
       role: "RECRUITER",
       locale: "en",
@@ -35,7 +34,6 @@ async function main() {
     update: {},
     create: {
       email: "karim.fares@xperts4.com",
-      passwordHash: password,
       name: "Karim Fares",
       role: "RECRUITER",
       locale: "en",
@@ -261,9 +259,12 @@ async function main() {
   // Nadia Petrova stays unattached (talent pool candidate, no mission yet).
 
   console.log("Seed complete.");
-  console.log("Login as BU Manager: sami.tabet@xperts4.com / password123");
-  console.log("Login as Recruiter:  rana.elamin@xperts4.com / password123");
-  console.log("Login as Recruiter:  karim.fares@xperts4.com / password123");
+  console.log("These 3 users are unlinked (no auth0Sub yet). Create matching Auth0 users with");
+  console.log("these exact emails and they'll be linked automatically on first login, keeping");
+  console.log("their seeded role:");
+  console.log("  BU Manager — sami.tabet@xperts4.com");
+  console.log("  Recruiter  — rana.elamin@xperts4.com");
+  console.log("  Recruiter  — karim.fares@xperts4.com");
 }
 
 main()

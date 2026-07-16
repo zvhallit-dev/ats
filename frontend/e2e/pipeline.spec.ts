@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { login, logout, USERS, uniqueName } from "./helpers";
+import { login, switchUser, USERS, uniqueName } from "./helpers";
 
 test.describe("pipeline: full 7-stage flow with both compliance gates", () => {
   test("create candidate + mission, attach, and progress through every stage", async ({ page }) => {
@@ -53,7 +53,9 @@ test.describe("pipeline: full 7-stage flow with both compliance gates", () => {
     await expect(confirmBtn).toBeDisabled();
     await page.locator('input[type="checkbox"]').check();
     await confirmBtn.click();
-    await expect(page.getByText("Candidate consent required")).toHaveCount(0);
+    // Two sequential API calls (consent, then stage), each through the BFF
+    // proxy — give this more headroom than the default 5s.
+    await expect(page.getByText("Candidate consent required")).toHaveCount(0, { timeout: 15000 });
     await expect(card().getByText("Awaiting manager approval")).toBeVisible();
 
     // Recruiter is blocked from Submitted to Client without manager approval
@@ -61,16 +63,14 @@ test.describe("pipeline: full 7-stage flow with both compliance gates", () => {
     await expect(page.getByText(/BU Manager must approve/i)).toBeVisible();
 
     // Manager approves
-    await logout(page);
-    await login(page, USERS.manager);
+    await switchUser(page, USERS.manager);
     await page.goto("/missions");
     await page.getByText(missionTitle).click();
     await card().getByText("Approve CV").click();
     await expect(card().getByText("Approved by manager")).toBeVisible();
 
     // Recruiter can now advance to Submitted to Client, then Offer, then Placed
-    await logout(page);
-    await login(page, USERS.recruiter);
+    await switchUser(page, USERS.recruiter);
     await page.goto("/missions");
     await page.getByText(missionTitle).click();
 

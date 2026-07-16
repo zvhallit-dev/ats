@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
-import { resetDb, seedFixtures, buildTestApp, loginCookie } from "./helpers";
+import { resetDb, seedFixtures, buildTestApp, authHeader } from "./helpers";
 import { prisma } from "../src/lib/prisma";
 
 describe("pipeline compliance gates", () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>;
   let fixtures: Awaited<ReturnType<typeof seedFixtures>>;
-  let recruiterCookie: string;
-  let managerCookie: string;
+  let recruiterAuth: string;
+  let managerAuth: string;
   let attachmentId: string;
 
   beforeAll(async () => {
@@ -21,13 +21,13 @@ describe("pipeline compliance gates", () => {
   beforeEach(async () => {
     await resetDb();
     fixtures = await seedFixtures();
-    recruiterCookie = await loginCookie(app, "recruiter@test.com");
-    managerCookie = await loginCookie(app, "manager@test.com");
+    recruiterAuth = await authHeader(app, "recruiter@test.com");
+    managerAuth = await authHeader(app, "manager@test.com");
 
     const attachRes = await app.inject({
       method: "POST",
       url: "/api/attachments",
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { missionId: fixtures.mission.id, candidateId: fixtures.candidate.id },
     });
     attachmentId = attachRes.json().attachment.id;
@@ -37,7 +37,7 @@ describe("pipeline compliance gates", () => {
     const res = await app.inject({
       method: "GET",
       url: `/api/attachments/${attachmentId}`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
     });
     expect(res.json().attachment.stage).toBe("LONGLIST");
     expect(res.json().attachment.status).toBe("ACTIVE");
@@ -47,7 +47,7 @@ describe("pipeline compliance gates", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/attachments",
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { missionId: fixtures.mission.id, candidateId: fixtures.candidate.id },
     });
     expect(res.statusCode).toBe(409);
@@ -57,7 +57,7 @@ describe("pipeline compliance gates", () => {
     const res = await app.inject({
       method: "PATCH",
       url: `/api/attachments/${attachmentId}/stage`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { toStage: "CV_SENT" },
     });
     expect(res.statusCode).toBe(403);
@@ -68,7 +68,7 @@ describe("pipeline compliance gates", () => {
     const consentRes = await app.inject({
       method: "POST",
       url: `/api/attachments/${attachmentId}/consent`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
     });
     expect(consentRes.json().attachment.consentGiven).toBe(true);
     expect(consentRes.json().attachment.consentAt).not.toBeNull();
@@ -76,7 +76,7 @@ describe("pipeline compliance gates", () => {
     const stageRes = await app.inject({
       method: "PATCH",
       url: `/api/attachments/${attachmentId}/stage`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { toStage: "CV_SENT" },
     });
     expect(stageRes.statusCode).toBe(200);
@@ -84,35 +84,35 @@ describe("pipeline compliance gates", () => {
   });
 
   it("blocks a recruiter from approving a CV (role-gated)", async () => {
-    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/consent`, headers: { cookie: recruiterCookie } });
+    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/consent`, headers: { authorization: recruiterAuth } });
     await app.inject({
       method: "PATCH",
       url: `/api/attachments/${attachmentId}/stage`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { toStage: "CV_SENT" },
     });
 
     const res = await app.inject({
       method: "POST",
       url: `/api/attachments/${attachmentId}/approve-cv`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
     });
     expect(res.statusCode).toBe(403);
   });
 
   it("blocks moving to SUBMITTED_TO_CLIENT without manager approval, then allows it once approved", async () => {
-    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/consent`, headers: { cookie: recruiterCookie } });
+    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/consent`, headers: { authorization: recruiterAuth } });
     await app.inject({
       method: "PATCH",
       url: `/api/attachments/${attachmentId}/stage`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { toStage: "CV_SENT" },
     });
 
     const blocked = await app.inject({
       method: "PATCH",
       url: `/api/attachments/${attachmentId}/stage`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { toStage: "SUBMITTED_TO_CLIENT" },
     });
     expect(blocked.statusCode).toBe(403);
@@ -121,7 +121,7 @@ describe("pipeline compliance gates", () => {
     const approve = await app.inject({
       method: "POST",
       url: `/api/attachments/${attachmentId}/approve-cv`,
-      headers: { cookie: managerCookie },
+      headers: { authorization: managerAuth },
     });
     expect(approve.statusCode).toBe(200);
     expect(approve.json().attachment.cvApprovedAt).not.toBeNull();
@@ -129,7 +129,7 @@ describe("pipeline compliance gates", () => {
     const allowed = await app.inject({
       method: "PATCH",
       url: `/api/attachments/${attachmentId}/stage`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { toStage: "SUBMITTED_TO_CLIENT" },
     });
     expect(allowed.statusCode).toBe(200);
@@ -140,23 +140,23 @@ describe("pipeline compliance gates", () => {
     const res = await app.inject({
       method: "POST",
       url: `/api/attachments/${attachmentId}/approve-cv`,
-      headers: { cookie: managerCookie },
+      headers: { authorization: managerAuth },
     });
     expect(res.statusCode).toBe(409);
   });
 
   it("records a stage-history entry for every transition", async () => {
-    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/consent`, headers: { cookie: recruiterCookie } });
+    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/consent`, headers: { authorization: recruiterAuth } });
     await app.inject({
       method: "PATCH",
       url: `/api/attachments/${attachmentId}/stage`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { toStage: "SHORTLIST" },
     });
     const res = await app.inject({
       method: "GET",
       url: `/api/attachments/${attachmentId}`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
     });
     const history = res.json().attachment.stageHistory;
     expect(history.length).toBeGreaterThanOrEqual(2);
@@ -168,7 +168,7 @@ describe("pipeline compliance gates", () => {
       const res = await app.inject({
         method: "PATCH",
         url: `/api/attachments/${attachmentId}/status`,
-        headers: { cookie: recruiterCookie },
+        headers: { authorization: recruiterAuth },
         payload: { status: "REJECTED" },
       });
       expect(res.statusCode).toBe(403);
@@ -178,7 +178,7 @@ describe("pipeline compliance gates", () => {
       const res = await app.inject({
         method: "PATCH",
         url: `/api/attachments/${attachmentId}/status`,
-        headers: { cookie: recruiterCookie },
+        headers: { authorization: recruiterAuth },
         payload: { status: "REJECTED", note: "Not a fit" },
       });
       expect(res.statusCode).toBe(200);
@@ -192,13 +192,13 @@ describe("pipeline compliance gates", () => {
       await app.inject({
         method: "PATCH",
         url: `/api/attachments/${attachmentId}/status`,
-        headers: { cookie: recruiterCookie },
+        headers: { authorization: recruiterAuth },
         payload: { status: "WITHDRAWN", note: "Candidate withdrew" },
       });
       const res = await app.inject({
         method: "PATCH",
         url: `/api/attachments/${attachmentId}/status`,
-        headers: { cookie: recruiterCookie },
+        headers: { authorization: recruiterAuth },
         payload: { status: "ACTIVE" },
       });
       expect(res.statusCode).toBe(200);
@@ -208,25 +208,25 @@ describe("pipeline compliance gates", () => {
   });
 
   it("excludes an approved-but-not-CV_SENT attachment from the pending-approvals queue", async () => {
-    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/consent`, headers: { cookie: recruiterCookie } });
+    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/consent`, headers: { authorization: recruiterAuth } });
     await app.inject({
       method: "PATCH",
       url: `/api/attachments/${attachmentId}/stage`,
-      headers: { cookie: recruiterCookie },
+      headers: { authorization: recruiterAuth },
       payload: { toStage: "CV_SENT" },
     });
 
-    const before = await app.inject({ method: "GET", url: "/api/pipeline/pending-approvals", headers: { cookie: managerCookie } });
+    const before = await app.inject({ method: "GET", url: "/api/pipeline/pending-approvals", headers: { authorization: managerAuth } });
     expect(before.json().attachments.map((a: any) => a.id)).toContain(attachmentId);
 
-    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/approve-cv`, headers: { cookie: managerCookie } });
+    await app.inject({ method: "POST", url: `/api/attachments/${attachmentId}/approve-cv`, headers: { authorization: managerAuth } });
 
-    const after = await app.inject({ method: "GET", url: "/api/pipeline/pending-approvals", headers: { cookie: managerCookie } });
+    const after = await app.inject({ method: "GET", url: "/api/pipeline/pending-approvals", headers: { authorization: managerAuth } });
     expect(after.json().attachments.map((a: any) => a.id)).not.toContain(attachmentId);
   });
 
   it("blocks a recruiter from reading the pending-approvals queue", async () => {
-    const res = await app.inject({ method: "GET", url: "/api/pipeline/pending-approvals", headers: { cookie: recruiterCookie } });
+    const res = await app.inject({ method: "GET", url: "/api/pipeline/pending-approvals", headers: { authorization: recruiterAuth } });
     expect(res.statusCode).toBe(403);
   });
 });

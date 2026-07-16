@@ -45,14 +45,16 @@ enum AttachmentStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  name         String
-  role         Role
-  locale       Locale   @default(en)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id        String   @id @default(cuid())
+  email     String   @unique
+  // Auth0 user id (the JWT `sub` claim). Nullable so seeded/demo rows can be
+  // pre-created and linked to a real Auth0 identity on first login by email.
+  auth0Sub  String?  @unique
+  name      String
+  role      Role
+  locale    Locale   @default(en)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   missionsOwned    Mission[]       @relation("MissionOwner")
   stageChanges     StageHistory[]  @relation("ChangedBy")

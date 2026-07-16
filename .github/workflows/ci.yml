@@ -1,5 +1,10 @@
 name: CI
 
+# Auth0 test constants below (AUTH0_DOMAIN/AUTH0_AUDIENCE/AUTH0_SECRET/E2E_TEST_MODE)
+# must match frontend/e2e/e2e-env.ts and backend/tests/fixtures/e2e-keypair.json —
+# they're fixed, non-secret values for a suite that never talks to a real Auth0
+# tenant (see the Auth0 setup guide for how real credentials get configured).
+
 on:
   push:
     branches: [main]
@@ -25,9 +30,10 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/xperts4_test
-      JWT_SECRET: ci-test-secret
       NODE_ENV: test
       PORT: 4001
+      AUTH0_DOMAIN: test.auth0.local
+      AUTH0_AUDIENCE: test-audience
     defaults:
       run:
         working-directory: backend
@@ -59,6 +65,10 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+    env:
+      E2E_AUTH0_DOMAIN: e2e-test-tenant.auth0.example
+      E2E_AUTH0_AUDIENCE: e2e-test-audience
+      E2E_AUTH0_SECRET: "09e3102a65b55f44810e523182a3027ae4e6559f39c4ec7fd4bf091489e7023a"
     steps:
       - uses: actions/checkout@v4
 
@@ -82,13 +92,15 @@ jobs:
           npx prisma migrate deploy
           npx tsx prisma/seed.ts
 
-      - name: Start backend
+      - name: Start backend (E2E test mode — verifies against the fixed test keypair, not a real Auth0 tenant)
         working-directory: backend
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/xperts4
-          JWT_SECRET: ci-test-secret
           CORS_ORIGIN: http://localhost:3000
           PORT: 4000
+          AUTH0_DOMAIN: ${{ env.E2E_AUTH0_DOMAIN }}
+          AUTH0_AUDIENCE: ${{ env.E2E_AUTH0_AUDIENCE }}
+          E2E_TEST_MODE: "true"
         run: nohup npx tsx src/index.ts > backend.log 2>&1 &
 
       - name: Wait for backend
@@ -110,13 +122,25 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         env:
-          NEXT_PUBLIC_API_URL: http://localhost:4000
+          BACKEND_URL: http://localhost:4000
+          APP_BASE_URL: http://localhost:3000
+          AUTH0_DOMAIN: ${{ env.E2E_AUTH0_DOMAIN }}
+          AUTH0_AUDIENCE: ${{ env.E2E_AUTH0_AUDIENCE }}
+          AUTH0_SECRET: ${{ env.E2E_AUTH0_SECRET }}
+          AUTH0_CLIENT_ID: e2e-test-client-id
+          AUTH0_CLIENT_SECRET: e2e-test-client-secret
         run: npm run build
 
       - name: Start frontend
         working-directory: frontend
         env:
-          NEXT_PUBLIC_API_URL: http://localhost:4000
+          BACKEND_URL: http://localhost:4000
+          APP_BASE_URL: http://localhost:3000
+          AUTH0_DOMAIN: ${{ env.E2E_AUTH0_DOMAIN }}
+          AUTH0_AUDIENCE: ${{ env.E2E_AUTH0_AUDIENCE }}
+          AUTH0_SECRET: ${{ env.E2E_AUTH0_SECRET }}
+          AUTH0_CLIENT_ID: e2e-test-client-id
+          AUTH0_CLIENT_SECRET: e2e-test-client-secret
         run: nohup npm start > frontend.log 2>&1 &
 
       - name: Wait for frontend

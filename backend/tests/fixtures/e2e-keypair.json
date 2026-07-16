@@ -1,0 +1,12 @@
+{
+  "publicJwk": {
+    "kty": "RSA",
+    "n": "sDBCwkwmDqcHL5ZPEORHm_ww_4Hm3D5j8Zy2AoiQIgX2ySP09wX1m9W3lwhVE6rmJhuJe05B_oy4rO1noibSYZ89958btzZAggUpxcqhc_2JZAxmr0vz7TSqb96jzIlvbUORI-vv0kH_OPJYTNNo5JxLX1vmaVnK0K97seIS4vyDhjWdHz2wp5-yJymfAFw27MpobzfPmtnUGzBAPbPPUIRC4_4CDvdxuq10z77505yraJrsNVuiOOp0Vs1aO-HpPRdUuR5y3QYO3mbPtbXLqleLd9FUz_X4-H4G_HwRAKl4nOWcpnnsm-Oa9pi7-r_lzMsSZK9ZG8nN5FtKX9Amew",
+    "e": "AQAB",
+    "kid": "e2e-test-key",
+    "alg": "RS256",
+    "use": "sig"
+  },
+  "privatePem": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCwMELCTCYOpwcv\nlk8Q5Eeb/DD/gebcPmPxnLYCiJAiBfbJI/T3BfWb1beXCFUTquYmG4l7TkH+jLis\n7WeiJtJhnz33nxu3NkCCBSnFyqFz/YlkDGavS/PtNKpv3qPMiW9tQ5Ej6+/SQf84\n8lhM02jknEtfW+ZpWcrQr3ux4hLi/IOGNZ0fPbCnn7InKZ8AXDbsymhvN8+a2dQb\nMEA9s89QhELj/gIO93G6rXTPvvnTnKtomuw1W6I46nRWzVo74ek9F1S5HnLdBg7e\nZs+1tcuqV4t30VTP9fj4fgb8fBEAqXic5Zymeeyb45r2mLv6v+XMyxJkr1kbyc3k\nW0pf0CZ7AgMBAAECggEAC96EcNBuc+g+rK8Ejo/CXzjDGENpCQdO9lTnUg5fH1ul\nf3FjrEyDekcQgiU2jgeiT4jlXyArg/l463Vm2N6ip57xrr/SPypxeBDe+osnC0hW\nPB41wLNuMFmu7bBi+oF7tzGpEnFvi4uUpQJ2fl5zn4sD7N2lDQ3Wgu5/d8FSImZh\n3Hnqg+2I52CrmMgloWAgviT72tVH5z+tmvJefX1Yv7iXuE6ZAsTMx0jcjvas5zVJ\nUw8j3sho+0vpK9Fv+UGUmpORZkejpUGrpb6T7cCfrnplYJNKYonaF7PDODvCR4I/\nkWMDXfcS6CchHARj74V4J/UkFXqdn62ckdSWiODF0QKBgQDVLaFUK6Hogv/CSmMq\nR1hex1a2Y/fRKouoSVQrYWaQ8SZ71DX/po0COW3bT/UqpQyNrOQAHGJvOLA4KfYR\niculFasp+/dAdy33do7b8bSABxiZMi0tWG9mstVevx1fM6r3COvvGTtYUf1DpURY\nwzM4uHuILfpLlZaoIvdkJKVT2QKBgQDTlH1huEmvnvAhaaIxJBFZB31v1i/GDCIN\nv2wWuWec0yQOyznBgJsrIvyx667pkkjhd7rtYK7+QJibKz12z5GbS4lkcSI27TgA\ntbQFX6kTj6SLAQHb3ZBkX+BEvTnnIXJLyjb7QHKoDFGJ3xJng0+yCo1ZPTgIdmoa\nIgponEXccwKBgEeY4rU9TkykKrgbecDKY4C5nIL3glTq4CruLem/9c26YH14YYZy\nbquPlDjzWtkuw8+VgKIU5m6KcIz8ctujFxVj+K/KI1mwbWzOkd6HCGNzfqx9MLUp\nHYk1iPogYAIIfWQox+zu4YKhTtl4WUMilEJ5m2u6XXUjUY046TPmJuzJAoGABXWQ\nYqQZqqFkOsh5+eCfXfe2gds58lc/zbEBvfhctwwvov4VaGvEFTHa6VBWfApdPQwU\n06kp+r958I8GD/m9HQ+u5NuScW5fgo0trvHP8ARFz5xgCudFoYFjzQJA6zjOtSvr\njUIVc0aWGAOcevVFaiehjArrVjSP+kqkkBxwJQcCgYBBG9tC0DGDIsrWDCsTnFaQ\n0Mu142KvcnP/mL1etO5DyVY9eI4BeYiotbOMqP5hIYW4M/yzskzEGZ7he3a42WwZ\nR1CGKEEPoKMx0MRShEvyGg8B32lH2ARLmSFaEZPv1ATV853iJdDzuRy1sJDFyN1h\n/1fWQ99gIFiMWGvengHIrw==\n-----END PRIVATE KEY-----",
+  "kid": "e2e-test-key"
+}

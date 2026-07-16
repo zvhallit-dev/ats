@@ -1,36 +1,31 @@
 import { test, expect } from "@playwright/test";
-import { login, logout, USERS } from "./helpers";
+import { login, USERS } from "./helpers";
 
+// Real Universal Login and the real /auth/logout redirect both require a
+// live Auth0 tenant and aren't exercised here — see auth-mock.ts and the
+// Auth0 setup guide. This suite covers what the app itself controls: route
+// protection, role-scoped dashboards, and first-login provisioning.
 test.describe("authentication", () => {
-  test("rejects invalid credentials", async ({ page }) => {
-    await page.goto("/login");
-    await page.fill('input[type="email"]', USERS.recruiter);
-    await page.fill('input[type="password"]', "wrong-password");
-    await page.click('button[type="submit"]');
-    await expect(page.getByText(/invalid credentials/i)).toBeVisible();
-    await expect(page).toHaveURL(/\/login/);
-  });
-
-  test("logs a recruiter in and shows the recruiter-scoped dashboard", async ({ page }) => {
-    await login(page, USERS.recruiter);
-    await expect(page.getByText("Welcome back")).toBeVisible();
-    // Recruiter should not see the manager's team-wide approval queue heading.
-    await expect(page.getByText("Pending your approval")).toHaveCount(0);
-  });
-
-  test("logs a BU Manager in and shows the team-wide dashboard", async ({ page }) => {
-    await login(page, USERS.manager);
-    await expect(page.getByText("Team overview")).toBeVisible();
-  });
-
-  test("404s / redirects to login for a protected page when signed out", async ({ page }) => {
+  test("redirects to /login when visiting a protected route while signed out", async ({ page }) => {
     await page.goto("/dashboard");
     await page.waitForURL("**/login");
   });
 
-  test("sign out returns to the login screen", async ({ page }) => {
+  test("a mocked recruiter login shows the recruiter-scoped dashboard", async ({ page }) => {
     await login(page, USERS.recruiter);
-    await logout(page);
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByText("Welcome back")).toBeVisible();
+    await expect(page.getByText("Pending your approval")).toHaveCount(0);
+  });
+
+  test("a mocked BU Manager login shows the team-wide dashboard", async ({ page }) => {
+    await login(page, USERS.manager);
+    await expect(page.getByText("Team overview")).toBeVisible();
+  });
+
+  test("a brand-new email is auto-provisioned as a Recruiter on first login", async ({ page }) => {
+    const email = `e2e-new-${Date.now()}@example.com`;
+    await login(page, { email, name: "Brand New Recruiter" });
+    await expect(page.getByText("Welcome back")).toBeVisible();
+    await expect(page.getByText("Pending your approval")).toHaveCount(0);
   });
 });

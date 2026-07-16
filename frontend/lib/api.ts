@@ -1,4 +1,7 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+// All requests go through the same-origin BFF proxy (/api/proxy/*), which
+// attaches the Auth0 access token server-side. The browser never handles
+// the token directly.
+const PROXY_BASE = "/api/proxy";
 
 export class ApiError extends Error {
   status: number;
@@ -9,9 +12,8 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch<T = unknown>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${PROXY_BASE}${path}`, {
     ...init,
-    credentials: "include",
     headers: {
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...(init?.headers || {}),
