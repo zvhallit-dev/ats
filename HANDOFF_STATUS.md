@@ -49,17 +49,34 @@ session reading this because you *are* that properly-sourced session: check whet
 `origin/main` already has these commits before doing anything (`git log origin/main`)
 to avoid duplicate work.
 
-## Auth0 — current status: code complete, waiting on real credentials
+## Auth0 — CONFIRMED WORKING with a real tenant (live login tested)
 
-The full Auth0 integration is built and verified (see "Verified working" below),
-but **cannot actually run yet** — it needs a real Auth0 tenant, which only the user
-can create (see `AUTH0_SETUP.md`, already written for them). Until then:
+The tenant is created (`dev-ihegrmrnrv03swr7.us.auth0.com`), the app + API are
+registered, public sign-up is disabled, and all 3 seeded users have matching
+Auth0 accounts. A real, live login was completed successfully: signed in as
+`sami.tabet@xperts4.com` via Universal Login, redirected back correctly, and
+landed on the BU-Manager-scoped dashboard ("Team overview") — i.e. the
+provisioning-by-email-link logic correctly matched the real Auth0 account to
+the seeded `BU_MANAGER` row, not just in mocked tests. No errors.
 
-- The frontend will `500` on every request (Auth0Client fails closed with no
-  `AUTH0_DOMAIN`/`AUTH0_CLIENT_ID`/`AUTH0_CLIENT_SECRET` configured — this is
-  correct, safe behavior, not a bug).
-- The backend runs fine on its own (`/api/health` etc.) but every protected
-  route 401s without a valid Auth0-issued token.
+**Important environment wrinkle, unrelated to the app itself**: the sandbox
+this was originally built in has a network-egress allowlist that blocks
+Auth0's domain, and the "Edit environment → Allowed domains" UI to fix that
+is currently broken (reported to Anthropic — fails unconditionally on save,
+independent of the domain value). The live login test above was done from a
+**separate environment** created fresh with network access set to Full. If
+you're a session continuing this work and can't reach
+`https://dev-ihegrmrnrv03swr7.us.auth0.com/.well-known/openid-configuration`
+(check with curl — a 403 "Host not in allowlist" response means you're
+hitting this), that's this same environment limitation, not a code issue —
+either fix this environment's network policy (Full access is the reliable
+option; Custom/allowlist editing has been unreliable) or coordinate with a
+working one the way the git push topology already works.
+
+Backend `.env` and frontend `.env.local` in *this* session still have the
+real credentials filled in (from before the network block was hit) — the
+frontend itself will still `500` here purely because of the network policy,
+not because config is missing.
 
 **When the user hands back Domain / Client ID / Client Secret / API Identifier**:
 put them in `frontend/.env.local` (`AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`,
@@ -191,9 +208,9 @@ just written from YAML/API syntax.
 
 ## Suggested next steps
 
-1. Get the Auth0 tenant credentials from the user (`AUTH0_SETUP.md`), wire
-   them into both `.env` files, restart, and do one real, live login to
-   confirm the whole thing end to end (everything up to this point has only
-   been verified with mocked/local tokens).
+1. ~~Get Auth0 credentials, wire them in, do a real live login.~~ **Done** —
+   confirmed working (see Auth0 section above).
 2. Get this commit pushed to GitHub via the tarball relay (see "Push topology").
-3. Decide the next scope increment (deferred item, or further hardening).
+3. Consider fixing this session's own network-egress policy (switch to Full)
+   so future live-Auth0 testing doesn't need a separate environment.
+4. Decide the next scope increment (deferred item, or further hardening).
