@@ -1,0 +1,608 @@
+{
+  "home": {
+    "mobile": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "hScroll": false,
+      "smallTargetsCount": 9,
+      "smallTargetsSample": [
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        },
+        {
+          "text": "Join Our Network",
+          "w": 127,
+          "h": 21
+        }
+      ]
+    },
+    "tablet": {
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "hScroll": false,
+      "smallTargetsCount": 9,
+      "smallTargetsSample": [
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        },
+        {
+          "text": "Join Our Network",
+          "w": 127,
+          "h": 21
+        }
+      ]
+    },
+    "desktop": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "hScroll": false,
+      "smallTargetsCount": 9,
+      "smallTargetsSample": [
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        },
+        {
+          "text": "Join Our Network",
+          "w": 127,
+          "h": 21
+        }
+      ]
+    }
+  },
+  "ourdna": {
+    "mobile": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "hScroll": false,
+      "smallTargetsCount": 9,
+      "smallTargetsSample": [
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        },
+        {
+          "text": "Join Our Network",
+          "w": 127,
+          "h": 21
+        }
+      ]
+    },
+    "tablet": {
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "hScroll": false,
+      "smallTargetsCount": 9,
+      "smallTargetsSample": [
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        },
+        {
+          "text": "Join Our Network",
+          "w": 127,
+          "h": 21
+        }
+      ]
+    },
+    "desktop": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "hScroll": false,
+      "smallTargetsCount": 9,
+      "smallTargetsSample": [
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        },
+        {
+          "text": "Join Our Network",
+          "w": 127,
+          "h": 21
+        }
+      ]
+    }
+  },
+  "yourjourney": {
+    "mobile": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "hScroll": false,
+      "smallTargetsCount": 10,
+      "smallTargetsSample": [
+        {
+          "text": "https://www.mhrsd.gov.sa/en",
+          "w": 193,
+          "h": 19
+        },
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        }
+      ]
+    },
+    "tablet": {
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "hScroll": false,
+      "smallTargetsCount": 12,
+      "smallTargetsSample": [
+        {
+          "text": "https://www.mhrsd.gov.sa/en",
+          "w": 193,
+          "h": 19
+        },
+        {
+          "text": "https://www.pwc.com/gx/en/issu",
+          "w": 504,
+          "h": 19
+        },
+        {
+          "text": "https://www.bain.com/insights/",
+          "w": 454,
+          "h": 19
+        },
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        }
+      ]
+    },
+    "desktop": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "hScroll": false,
+      "smallTargetsCount": 14,
+      "smallTargetsSample": [
+        {
+          "text": "https://www.mckinsey.com/capab",
+          "w": 1028,
+          "h": 19
+        },
+        {
+          "text": "https://www.mhrsd.gov.sa/en",
+          "w": 193,
+          "h": 19
+        },
+        {
+          "text": "https://www.pwc.com/gx/en/issu",
+          "w": 504,
+          "h": 19
+        },
+        {
+          "text": "https://www.bain.com/insights/",
+          "w": 454,
+          "h": 19
+        },
+        {
+          "text": "https://www.deloitte.com/us/en",
+          "w": 768,
+          "h": 19
+        }
+      ]
+    }
+  },
+  "thehub": {
+    "mobile": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "hScroll": false,
+      "smallTargetsCount": 14,
+      "smallTargetsSample": [
+        {
+          "text": "Download Free Guide →",
+          "w": 277,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 277,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 277,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 277,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 277,
+          "h": 21
+        }
+      ]
+    },
+    "tablet": {
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "hScroll": false,
+      "smallTargetsCount": 14,
+      "smallTargetsSample": [
+        {
+          "text": "Download Free Guide →",
+          "w": 450,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 450,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 450,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 450,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 450,
+          "h": 21
+        }
+      ]
+    },
+    "desktop": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "hScroll": false,
+      "smallTargetsCount": 14,
+      "smallTargetsSample": [
+        {
+          "text": "Download Free Guide →",
+          "w": 938,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 938,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 938,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 938,
+          "h": 21
+        },
+        {
+          "text": "Download Free Guide →",
+          "w": 938,
+          "h": 21
+        }
+      ]
+    }
+  },
+  "joinnetwork": {
+    "mobile": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "hScroll": false,
+      "smallTargetsCount": 9,
+      "smallTargetsSample": [
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        },
+        {
+          "text": "Join Our Network",
+          "w": 127,
+          "h": 21
+        }
+      ]
+    },
+    "tablet": {
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "hScroll": false,
+      "smallTargetsCount": 9,
+      "smallTargetsSample": [
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        },
+        {
+          "text": "Join Our Network",
+          "w": 127,
+          "h": 21
+        }
+      ]
+    },
+    "desktop": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "hScroll": false,
+      "smallTargetsCount": 9,
+      "smallTargetsSample": [
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        },
+        {
+          "text": "Your Journey",
+          "w": 96,
+          "h": 21
+        },
+        {
+          "text": "The Hub",
+          "w": 60,
+          "h": 21
+        },
+        {
+          "text": "Join Our Network",
+          "w": 127,
+          "h": 21
+        }
+      ]
+    }
+  },
+  "letstalk": {
+    "mobile": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "hScroll": false,
+      "smallTargetsCount": 12,
+      "smallTargetsSample": [
+        {
+          "text": "+966 57 37 00 66 8",
+          "w": 168,
+          "h": 22
+        },
+        {
+          "text": "consultancy@rba-sa.com",
+          "w": 213,
+          "h": 21
+        },
+        {
+          "text": "+966 57 37 00 66 8",
+          "w": 168,
+          "h": 22
+        },
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        }
+      ]
+    },
+    "tablet": {
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "hScroll": false,
+      "smallTargetsCount": 12,
+      "smallTargetsSample": [
+        {
+          "text": "Our conversations always lead ",
+          "w": 354,
+          "h": 22
+        },
+        {
+          "text": "+966 57 37 00 66 8",
+          "w": 168,
+          "h": 22
+        },
+        {
+          "text": "+966 57 37 00 66 8",
+          "w": 168,
+          "h": 22
+        },
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        },
+        {
+          "text": "Our DNA",
+          "w": 63,
+          "h": 21
+        }
+      ]
+    },
+    "desktop": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "hScroll": false,
+      "smallTargetsCount": 13,
+      "smallTargetsSample": [
+        {
+          "text": "Our conversations always lead ",
+          "w": 354,
+          "h": 22
+        },
+        {
+          "text": "+966 57 37 00 66 8",
+          "w": 168,
+          "h": 22
+        },
+        {
+          "text": "consultancy@rba-sa.com",
+          "w": 213,
+          "h": 21
+        },
+        {
+          "text": "+966 57 37 00 66 8",
+          "w": 168,
+          "h": 22
+        },
+        {
+          "text": "Home",
+          "w": 42,
+          "h": 21
+        }
+      ]
+    }
+  }
+}
